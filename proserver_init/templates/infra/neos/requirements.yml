@@ -2,7 +2,7 @@
 roles:
   - name: elasticsearch
     src: https://github.com/punktDe/ansible-proserver-elasticsearch
-    version: 3.2.2
+    version: 3.4.0
   - name: mail
     src: https://github.com/punktDe/ansible-proserver-mail
     version: 1.0.0

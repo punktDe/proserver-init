@@ -1,30 +1,21 @@
 
-[mailpit]
-[mailpit:children]
-app_stg
-
 [mariadb]
 [mariadb:children]
-mariadb_stg
-mariadb_prd
-
-[mariadb_stg]
-[mariadb_stg:children]
-app_stg
-
-[mariadb_prd]
-[mariadb_prd:children]
-app_prd
+${app_identifier}
 
 [elasticsearch]
 [elasticsearch:children]
-elasticsearch_stg
-elasticsearch_prd
+${app_identifier}
 
-[elasticsearch_stg]
-[elasticsearch_stg:children]
-app_stg
+[redis]
+[redis:children]
+${app_identifier}
 
-[elasticsearch_prd]
-[elasticsearch_prd:children]
-app_prd
+# Mailpit catches the outgoing mail of the staging system only.
+[mailpit]
+[mailpit:children]
+${app_identifier}_stg
+
+[oauth2proxy]
+[oauth2proxy:children]
+${app_identifier}

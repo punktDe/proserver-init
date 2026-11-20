@@ -1,5 +1,0 @@
----
-mariadb:
-  users:
-    ${app_identifier}:
-      password: "{{ secrets['${app_identifier}'].prd.mariadb.password }}"

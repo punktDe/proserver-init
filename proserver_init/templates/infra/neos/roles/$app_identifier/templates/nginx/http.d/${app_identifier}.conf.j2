@@ -5,7 +5,7 @@ server {
     listen [::1]:87 proxy_protocol;
     {%- endif %}
 
-    server_name {{ app.config.site_domain }};
+    server_name {{ app.domain }};
 
     root /var/null;
 
@@ -24,15 +24,26 @@ server {
     {%- endif %}
     http2 on;
 
-    server_name {{ app.config.site_domain }};
+    server_name {{ app.domain }};
 
-    root {{ app.prefix.current_release }}/Web;
-
-    index index.php index.html;
-
+    ############################################################################
+    # Headers
+    ############################################################################
     charset utf-8;
-
     include {{ nginx.prefix.config }}/include/security_headers.conf;
+    add_header X-Request-ID $ensure_request_id always;
+
+    ############################################################################
+    # Limits
+    ############################################################################
+    client_max_body_size {{ nginx.client_max_body_size }};
+
+    ############################################################################
+    # Routing
+    ############################################################################
+    root {{ app.prefix.current_release }}/Web;
+    index index.php;
+
     include {{ nginx.prefix.config }}/include/deny_hidden.conf;
 
     rewrite ^/neos$ /neos/ permanent;
@@ -56,24 +67,36 @@ server {
     }
     {% endif %}
 
-    location / {
-      {% if app.oauth2_proxy -%}
-      auth_request /proserver/iap/auth;
-      error_page 401 = /proserver/iap/sign_in;
-      auth_request_set $auth_cookie $upstream_http_set_cookie;
-      add_header Set-Cookie $auth_cookie;
-      include {{ nginx.prefix.config }}/include/security_headers.conf;
-      {% endif %}
-      try_files $uri $uri/ /index.php$is_args$args;
-    }
-
-    location ~ \.php$ {
-        {% if app.oauth2_proxy -%}
+    {% macro oauth2_proxy() %}
+    {% if app.oauth2_proxy -%}
+        include {{ nginx.prefix.config }}/include/security_headers.conf;
         auth_request /proserver/iap/auth;
         error_page 401 = /proserver/iap/sign_in;
         auth_request_set $auth_cookie $upstream_http_set_cookie;
         add_header Set-Cookie $auth_cookie;
-        {% endif %}
+
+        allow 127.0.0.1/32;
+        allow ::1/128;
+
+        deny all;
+
+        satisfy any;
+    {% endif %}
+    {% endmacro %}
+
+    location / {
+        port_in_redirect off;
+        {{ oauth2_proxy() }}
+
+        try_files $uri $uri/ /index.php$is_args$args;
+    }
+
+    ############################################################################
+    # Interpreters
+    ############################################################################
+    location ~ \.php$ {
+        {{ oauth2_proxy() }}
+
         try_files $uri =404;
         include {{ nginx.prefix.config }}/fastcgi_params;
         fastcgi_index index.php;
@@ -81,16 +104,17 @@ server {
         fastcgi_param PATH_INFO $fastcgi_path_info;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         fastcgi_param FLOW_REWRITEURLS 1;
-        fastcgi_param X-Real-IP $remote_addr;
-        fastcgi_param X-Forwarded-For $remote_addr;
+        fastcgi_param FLOW_CONTEXT {{ app.context }};
         fastcgi_param X-Request-ID $ensure_request_id;
-        fastcgi_param FLOW_CONTEXT Production;
         fastcgi_pass unix:{{ php.fpm.pools.www.listen }};
         fastcgi_read_timeout 600s;
     }
 
-    ssl_certificate {{ dehydrated | cert_fullchain(app.config.site_domain) }};
-    ssl_certificate_key {{ dehydrated | cert_privkey(app.config.site_domain) }};
-    ssl_trusted_certificate {{ dehydrated | cert_chain(app.config.site_domain) }};
+    ############################################################################
+    # HTTPS
+    ############################################################################
+    ssl_certificate {{ dehydrated | cert_fullchain(app.domain) }};
+    ssl_certificate_key {{ dehydrated | cert_privkey(app.domain) }};
+    ssl_trusted_certificate {{ dehydrated | cert_chain(app.domain) }};
     include {{ nginx.prefix.config }}/include/https_params.conf;
 }

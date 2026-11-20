@@ -1,0 +1,16 @@
+---
+- name: Set the Flow context env variable
+  ansible.builtin.cron:
+    name: FLOW_CONTEXT
+    env: yes
+    job: "{{ app.context }}"
+    user: proserver
+
+- name: Install the Neos node index rebuild cronjob
+  ansible.builtin.cron:
+    name: Rebuild the Neos node index
+    hour: "4"
+    minute: "11"
+    job: "/usr/local/bin/php {{ app.prefix.current_release }}/flow nodeindex:build --workspace live > /dev/null"
+    user: proserver
+    disabled: true
