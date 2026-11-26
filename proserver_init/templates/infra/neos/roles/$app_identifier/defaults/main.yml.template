@@ -24,6 +24,6 @@ app:
       host: 127.0.0.1
       port: >-
         {{ '1025' if groups.mailpit is defined and inventory_hostname in groups.mailpit else '25' }}
-      user:
+      username:
       password:
       encryption:
