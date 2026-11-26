@@ -56,7 +56,7 @@ class Utils:
         subprocess.run(["pre-commit", "autoupdate"])
 
 
-    def merge_dicts(self, dict1: Dict, dict2: Dict):
+    def merge_dicts(self, dict1: Dict, dict2: Dict, top: bool = False):
         try:
             merged_dict = dict1.copy()
         except AttributeError:
@@ -71,7 +71,7 @@ class Utils:
                 else:
                     merged_dict[key] = value
             else:
-                self.append_key(merged_dict, key, value, leading)
+                self.append_key(merged_dict, key, value, leading, top)
             leading = None
         return merged_dict
 
@@ -88,48 +88,61 @@ class Utils:
         return "".join(token.value for token in comment[1])
 
     @staticmethod
-    def last_entry(mapping):
+    def last_entry(node):
         '''
-        Returns the innermost (mapping, key) pair that ends a mapping,
-        which is where ruamel keeps the comment, or blank line, that
-        follows the mapping.
+        Returns where ruamel keeps the comment, or blank line, that
+        follows a mapping or sequence: the innermost container that ends
+        it, the key or index of its last entry, and the slot of that
+        entry's comment list holding it, which differs between the two.
         '''
-        while hasattr(mapping, "ca") and len(mapping):
-            key = list(mapping)[-1]
-            value = mapping[key]
-            if isinstance(value, dict) and hasattr(value, "ca") and len(value):
-                mapping = value
+        while hasattr(node, "ca") and len(node):
+            if isinstance(node, dict):
+                key, slot = list(node)[-1], 2
+            elif isinstance(node, list):
+                key, slot = len(node) - 1, 0
+            else:
+                break
+            value = node[key]
+            if isinstance(value, (dict, list)) and hasattr(value, "ca") and len(value):
+                node = value
                 continue
-            return mapping, key
-        return None, None
+            return node, key, slot
+        return None, None, None
 
-    def append_key(self, mapping, key, value, leading=None) -> None:
+    def append_key(self, mapping, key, value, leading=None, top=False) -> None:
         '''
         Adds a key to the end of a mapping and moves the comment that
         trailed the mapping, usually the blank line separating it from
         the next block, to after the new key. Otherwise that blank line
         ends up between the old last key and the new one. A leading
         comment the key had in its own layer is placed above it, after
-        a blank line.
+        a blank line. At the root, blocks are always set apart by a
+        blank line, so there the trailing comment stays where it is.
         '''
         comment = None
-        old_map, old_key = self.last_entry(mapping)
-        if old_map is not None:
-            entry = old_map.ca.items.get(old_key)
-            if entry and len(entry) > 2 and entry[2] is not None:
-                comment, entry[2] = entry[2], None
+        old_node, old_key, old_slot = self.last_entry(mapping)
+        if old_node is not None:
+            entry = old_node.ca.items.get(old_key)
+            if entry and len(entry) > old_slot and entry[old_slot] is not None:
+                comment, entry[old_slot] = entry[old_slot], None
+            if top:
+                kept = comment.value.rstrip("\n") if comment and comment.value.strip() else ""
+                comment = None
+                leading = kept + "\n\n" + (leading or "")
+            elif leading:
+                leading = "\n\n" + leading
             if leading:
-                entry = old_map.ca.items.setdefault(old_key, [None, None, None, None])
-                entry[2] = CommentToken("\n\n" + leading, CommentMark(0))
+                entry = old_node.ca.items.setdefault(old_key, [None, None, None, None])
+                entry[old_slot] = CommentToken(leading, CommentMark(0))
         mapping[key] = value
         if comment is None:
             return
-        new_map, new_key = self.last_entry(mapping)
-        if new_map is None:
+        new_node, new_key, new_slot = self.last_entry(mapping)
+        if new_node is None:
             return
-        entry = new_map.ca.items.setdefault(new_key, [None, None, None, None])
-        if entry[2] is None:
-            entry[2] = comment
+        entry = new_node.ca.items.setdefault(new_key, [None, None, None, None])
+        if entry[new_slot] is None:
+            entry[new_slot] = comment
 
     def load_yaml(self, file_path: str):
         with open(file_path, 'r', encoding="utf-8") as f:
@@ -142,7 +155,7 @@ class Utils:
         is replaced by the later layer.
         '''
         if isinstance(base, dict) and isinstance(flavor, dict):
-            return self.merge_dicts(base, flavor)
+            return self.merge_dicts(base, flavor, top=True)
         if isinstance(base, list) and isinstance(flavor, list):
             merged = base.copy()
             merged.extend(flavor)

@@ -1,0 +1,12 @@
+---
+php:
+  cli:
+    # Works around PHP CLI processes that segfault on exit on FreeBSD
+    # (FreeBSD PR 295991) by setting LD_BIND_NOW=1 through a login class,
+    # which also covers cron jobs. The php role fails the play if this is
+    # enabled on any other system, hence the condition.
+    ld_bind_now:
+      enabled: "{{ ansible_os_family == 'FreeBSD' }}"
+      for_users:
+        - proserver
+        - "{{ ansible_user }}"

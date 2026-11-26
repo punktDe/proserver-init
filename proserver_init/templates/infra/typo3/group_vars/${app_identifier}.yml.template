@@ -6,15 +6,6 @@ app:
       database: "{{ mariadb.databases['${app_identifier}'].name }}"
       username: "{{ mariadb.users['${app_identifier}'].username }}"
       password: "{{ mariadb.users['${app_identifier}'].password }}"
-php:
-  modules:
-    disable:
-      cli:
-        - xmlreader
-      all: []
-      for_users:
-        - proserver
-        - "{{ ansible_user }}"
 
 oauth2_proxy:
   config:
