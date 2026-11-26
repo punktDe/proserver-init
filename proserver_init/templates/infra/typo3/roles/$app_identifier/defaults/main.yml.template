@@ -2,6 +2,9 @@
 app:
   context: Production
   config:
+    # vars.app rather than app: these are part of app's own definition.
+    typo3_context: "{{ vars.app.context }}"
+    site_base_url: "https://{{ vars.app.domain }}/"
     encryption_key:
     mysql:
       host: 127.0.0.1

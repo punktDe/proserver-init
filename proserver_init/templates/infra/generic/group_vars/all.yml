@@ -2,3 +2,8 @@
 # SSH keys of the people who operate these machines. Referenced from
 # host_vars, so that every host grants the same set of operators.
 authorized_keys_operations: {}
+
+nginx:
+  # Every host is named after the domain its own vhost serves, which would
+  # conflict with the server block the nginx role adds for the host's FQDN.
+  fqdn_server: false

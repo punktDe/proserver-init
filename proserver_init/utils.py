@@ -1,5 +1,7 @@
 from typing import Dict
 from ruamel.yaml import YAML
+from ruamel.yaml.error import CommentMark
+from ruamel.yaml.tokens import CommentToken
 from ruamel.yaml.scanner import ScannerError
 from ruamel.yaml.parser import ParserError
 import re
@@ -59,6 +61,7 @@ class Utils:
             merged_dict = dict1.copy()
         except AttributeError:
             merged_dict = {}
+        leading = self.leading_comment(dict2)
         for key, value in dict2.items():
             if key in merged_dict:
                 if isinstance(merged_dict[key], dict) and isinstance(value, dict):
@@ -68,8 +71,21 @@ class Utils:
                 else:
                     merged_dict[key] = value
             else:
-                self.append_key(merged_dict, key, value)
+                self.append_key(merged_dict, key, value, leading)
+            leading = None
         return merged_dict
+
+    @staticmethod
+    def leading_comment(mapping):
+        '''
+        Returns the text of the comment above a mapping's first key.
+        ruamel keeps it on the mapping rather than on the key, so it is
+        lost unless it is carried over to wherever that key ends up.
+        '''
+        comment = getattr(mapping, "ca", None) and mapping.ca.comment
+        if not comment or len(comment) < 2 or not comment[1]:
+            return None
+        return "".join(token.value for token in comment[1])
 
     @staticmethod
     def last_entry(mapping):
@@ -87,12 +103,14 @@ class Utils:
             return mapping, key
         return None, None
 
-    def append_key(self, mapping, key, value) -> None:
+    def append_key(self, mapping, key, value, leading=None) -> None:
         '''
         Adds a key to the end of a mapping and moves the comment that
         trailed the mapping, usually the blank line separating it from
         the next block, to after the new key. Otherwise that blank line
-        ends up between the old last key and the new one.
+        ends up between the old last key and the new one. A leading
+        comment the key had in its own layer is placed above it, after
+        a blank line.
         '''
         comment = None
         old_map, old_key = self.last_entry(mapping)
@@ -100,6 +118,9 @@ class Utils:
             entry = old_map.ca.items.get(old_key)
             if entry and len(entry) > 2 and entry[2] is not None:
                 comment, entry[2] = entry[2], None
+            if leading:
+                entry = old_map.ca.items.setdefault(old_key, [None, None, None, None])
+                entry[2] = CommentToken("\n\n" + leading, CommentMark(0))
         mapping[key] = value
         if comment is None:
             return
