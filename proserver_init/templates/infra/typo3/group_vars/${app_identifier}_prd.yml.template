@@ -25,7 +25,6 @@ oauth2_proxy:
 dehydrated:
   domains:
     ${app_identifier}.prd.${project_organization}.${domain_suffix}: []
-    mail.prd.${project_organization}.${domain_suffix}: []
 
 mariadb:
   users:

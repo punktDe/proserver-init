@@ -15,13 +15,12 @@ solr_prd
 [mariadb:children]
 ${app_identifier}
 
+# Mailpit catches the outgoing mail of the staging system only.
 [mailpit]
 [mailpit:children]
-${app_identifier}
+${app_identifier}_stg
 
-[oauth2proxy]
 [oauth2proxy:children]
-${app_identifier}
 solr
 
 # [nginx] exists so that the solr role picks its nginx branch over its

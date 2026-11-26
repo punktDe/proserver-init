@@ -1,6 +1,6 @@
 ---
 # Handled by the system role rather than by a task of our own. Lets the
-# deployment reload PHP-FPM and restart the Flow job workers.
+# deployment reload PHP-FPM and restart the supervisord workers.
 system:
   sudoers:
     proserver: |

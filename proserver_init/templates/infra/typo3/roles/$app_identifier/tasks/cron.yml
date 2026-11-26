@@ -11,6 +11,6 @@
     name: Run TYPO3 scheduler
     hour: "*"
     minute: "*"
-    job: "/usr/local/bin/php {{ vars.app.prefix.current_release }}/vendor/bin/typo3 scheduler:run"
+    job: "/usr/local/bin/php {{ app.prefix.current_release }}/vendor/bin/typo3 scheduler:run"
     user: proserver
     disabled: true

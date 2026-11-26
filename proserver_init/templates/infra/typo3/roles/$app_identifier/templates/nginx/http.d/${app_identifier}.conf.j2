@@ -26,7 +26,6 @@ server {
 
     server_name {{ app.domain }};
 
-
     ############################################################################
     # Headers
     ############################################################################
@@ -66,11 +65,8 @@ server {
     }
     {% endif %}
 
-    location / {
-        port_in_redirect off;
-        {% macro oauth2_proxy() %}
-        {% if app.oauth2_proxy -%}
-
+    {% macro oauth2_proxy() %}
+    {% if app.oauth2_proxy -%}
         include {{ nginx.prefix.config }}/include/security_headers.conf;
         auth_request /proserver/iap/auth;
         error_page 401 = /proserver/iap/sign_in;
@@ -83,18 +79,20 @@ server {
         deny all;
 
         satisfy any;
-        {% endif %}
-        {% endmacro %}
+    {% endif %}
+    {% endmacro %}
+
+    location / {
+        port_in_redirect off;
         {{ oauth2_proxy() }}
 
         try_files $uri $uri/ /index.php$is_args$args;
     }
 
-
-   location /typo3/ {
-       absolute_redirect off;
-       try_files $uri /index.php$is_args$args;
-   }
+    location /typo3/ {
+        absolute_redirect off;
+        try_files $uri /index.php$is_args$args;
+    }
 
     ############################################################################
     # Interpreters
@@ -109,14 +107,16 @@ server {
         fastcgi_param PATH_INFO $fastcgi_path_info;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         fastcgi_param TYPO3_CONTEXT {{ app.context }};
-        fastcgi_pass unix:/var/run/php-fpm/php-fpm.socket;
+        fastcgi_param X-Request-ID $ensure_request_id;
+        fastcgi_pass unix:{{ php.fpm.pools.www.listen }};
+        fastcgi_read_timeout 600s;
     }
 
     ############################################################################
     # HTTPS
     ############################################################################
-    ssl_certificate {{ dehydrated|cert_fullchain(app.domain) }};
-    ssl_certificate_key {{ dehydrated|cert_privkey(app.domain) }};
-    ssl_trusted_certificate {{ dehydrated|cert_chain(app.domain) }};
+    ssl_certificate {{ dehydrated | cert_fullchain(app.domain) }};
+    ssl_certificate_key {{ dehydrated | cert_privkey(app.domain) }};
+    ssl_trusted_certificate {{ dehydrated | cert_chain(app.domain) }};
     include {{ nginx.prefix.config }}/include/https_params.conf;
 }

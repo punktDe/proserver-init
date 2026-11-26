@@ -68,8 +68,47 @@ class Utils:
                 else:
                     merged_dict[key] = value
             else:
-                merged_dict[key] = value
+                self.append_key(merged_dict, key, value)
         return merged_dict
+
+    @staticmethod
+    def last_entry(mapping):
+        '''
+        Returns the innermost (mapping, key) pair that ends a mapping,
+        which is where ruamel keeps the comment, or blank line, that
+        follows the mapping.
+        '''
+        while hasattr(mapping, "ca") and len(mapping):
+            key = list(mapping)[-1]
+            value = mapping[key]
+            if isinstance(value, dict) and hasattr(value, "ca") and len(value):
+                mapping = value
+                continue
+            return mapping, key
+        return None, None
+
+    def append_key(self, mapping, key, value) -> None:
+        '''
+        Adds a key to the end of a mapping and moves the comment that
+        trailed the mapping, usually the blank line separating it from
+        the next block, to after the new key. Otherwise that blank line
+        ends up between the old last key and the new one.
+        '''
+        comment = None
+        old_map, old_key = self.last_entry(mapping)
+        if old_map is not None:
+            entry = old_map.ca.items.get(old_key)
+            if entry and len(entry) > 2 and entry[2] is not None:
+                comment, entry[2] = entry[2], None
+        mapping[key] = value
+        if comment is None:
+            return
+        new_map, new_key = self.last_entry(mapping)
+        if new_map is None:
+            return
+        entry = new_map.ca.items.setdefault(new_key, [None, None, None, None])
+        if entry[2] is None:
+            entry[2] = comment
 
     def load_yaml(self, file_path: str):
         with open(file_path, 'r', encoding="utf-8") as f:

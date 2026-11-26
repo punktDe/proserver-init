@@ -22,3 +22,11 @@ ${app_identifier}_stg
 [secrets]
 [secrets:children]
 ${app_identifier}
+
+[redis]
+[redis:children]
+${app_identifier}
+
+[oauth2proxy]
+[oauth2proxy:children]
+${app_identifier}
