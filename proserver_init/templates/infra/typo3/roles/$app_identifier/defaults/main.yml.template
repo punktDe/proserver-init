@@ -17,11 +17,12 @@ app:
       port: 6379
     mail:
       transport: smtp
+      username:
+      password:
+    smtp:
       host: 127.0.0.1
       port: >-
         {{ '1025' if groups.mailpit is defined and inventory_hostname in groups.mailpit else '25' }}
-      username:
-      password:
     solr:
       host:
       user:
