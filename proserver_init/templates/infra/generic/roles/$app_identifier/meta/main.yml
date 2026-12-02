@@ -2,7 +2,9 @@
 dependencies:
   - role: dehydrated
   - role: oauth2_proxy
-    when: app.oauth2_proxy is defined and app.oauth2_proxy != ""
+    # Skipped when app.oauth2_proxy is missing, empty or null, the same
+    # cases in which the vhost leaves out its login.
+    when: app.oauth2_proxy | default('', true) | length > 0
   - role: nginx
   - role: php
   - role: redis
