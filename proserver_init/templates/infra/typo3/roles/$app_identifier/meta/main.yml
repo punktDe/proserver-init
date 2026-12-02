@@ -1,0 +1,6 @@
+---
+dependencies:
+  - role: supervisord
+  - role: mariadb
+  - role: mailpit
+    when: groups.mailpit is defined and inventory_hostname in groups.mailpit

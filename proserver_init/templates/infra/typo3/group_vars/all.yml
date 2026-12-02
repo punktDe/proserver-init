@@ -1,0 +1,9 @@
+---
+# Handled by the system role rather than by a task of our own. Lets the
+# deployment reload PHP-FPM and restart the supervisord workers.
+system:
+  sudoers:
+    proserver: |
+      proserver ALL = NOPASSWD: /usr/local/etc/rc.d/php-fpm
+      proserver ALL = NOPASSWD: /usr/local/etc/rc.d/php_fpm
+      proserver ALL = NOPASSWD: /usr/local/bin/supervisorctl

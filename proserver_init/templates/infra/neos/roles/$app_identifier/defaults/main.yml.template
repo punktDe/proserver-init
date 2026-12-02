@@ -1,0 +1,29 @@
+---
+app:
+  context: Production
+  config:
+    # vars.app rather than app: this is part of app's own definition.
+    flow_context: "{{ vars.app.context }}"
+    mysql:
+      host: 127.0.0.1
+      port: 3306
+      database:
+      username:
+      password:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+    elasticsearch:
+      scheme: http
+      host: 127.0.0.1
+      port: 9200
+      user: elastic
+      password:
+      index:
+    smtp:
+      host: 127.0.0.1
+      port: >-
+        {{ '1025' if groups.mailpit is defined and inventory_hostname in groups.mailpit else '25' }}
+      username:
+      password:
+      encryption:

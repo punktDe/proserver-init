@@ -1,0 +1,13 @@
+
+[mariadb]
+[mariadb:children]
+${app_identifier}
+
+[elasticsearch]
+[elasticsearch:children]
+${app_identifier}
+
+# Mailpit catches the outgoing mail of the staging system only.
+[mailpit]
+[mailpit:children]
+${app_identifier}_stg
