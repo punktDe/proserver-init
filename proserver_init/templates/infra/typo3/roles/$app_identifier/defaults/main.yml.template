@@ -23,8 +23,10 @@ app:
         {{ '1025' if groups.mailpit is defined and inventory_hostname in groups.mailpit else '25' }}
       username:
       password:
+    # Solr runs on the same host and is reached directly, without the
+    # vhost and its login in front of the admin UI.
     solr:
-      host:
-      user:
-      password:
-      core_de:
+      scheme: http
+      host: 127.0.0.1
+      port: 8983
+      core_de: core_de

@@ -1,5 +1,0 @@
----
-system:
-  users:
-    vpro0003:
-      authorized_keys: "{{ authorized_keys_operations }}"

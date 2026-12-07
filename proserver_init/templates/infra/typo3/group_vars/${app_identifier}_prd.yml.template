@@ -5,13 +5,6 @@ app:
   oauth2_proxy: main
   config:
     encryption_key: "{{ secrets['${app_identifier}'].prd.encryption_key }}"
-    solr:
-      host: "{{ groups.solr_prd | map('extract', hostvars) | map(attribute='solr.domain') | first }}"
-      user: solr
-      port: 443
-      scheme: https
-      password: "{{ groups.solr_prd | map('extract', hostvars) | map(attribute='oauth2_proxy.config.solr.htpasswd_file.solr') | first }}"
-      core_de: core_de
 
 oauth2_proxy:
   config:

@@ -48,7 +48,8 @@ Available flavors:
 
 Both flavors run the application with MariaDB, Redis, oauth2-proxy in front
 of the staging and production sites, and Mailpit catching the staging mail.
-`typo3` adds dedicated Solr hosts; `neos` runs Elasticsearch on the
+`typo3` runs Solr with the EXT:solr cores on the application host, its
+admin UI behind its own oauth2-proxy; `neos` runs Elasticsearch on the
 application host and sets `FLOW_CONTEXT` from `app.context`.
 
 The flavor list is read from the template directory, so a flavor is offered
