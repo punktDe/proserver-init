@@ -24,6 +24,19 @@ direnv allow
 pre-commit install
 ```
 
+### Filling in the secrets
+`.bin/ansible-secrets` prints a generated value for every empty entry in
+`group_vars/secrets.yml`, in file order, without changing the file. Copy them in
+one after another, then encrypt the file before committing it:
+
+```sh
+.bin/ansible-secrets
+ansible-vault encrypt group_vars/secrets.yml
+```
+
+It skips `client_secret`: the identity provider issues that one when the
+oauth2-proxy client is registered.
+
 ### Run Ansible playbook
 ```sh
 ansible-playbook $playbook_filename --limit staging
