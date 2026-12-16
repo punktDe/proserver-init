@@ -1,0 +1,32 @@
+
+# Solr runs on the ${app_identifier} hosts. solr_stg and solr_prd keep their
+# own group_vars for the Solr vhost and its oauth2-proxy config.
+[solr_stg]
+[solr_stg:children]
+${app_identifier}_stg
+
+[solr_prd]
+[solr_prd:children]
+${app_identifier}_prd
+
+[solr]
+[solr:children]
+solr_stg
+solr_prd
+
+[mariadb]
+[mariadb:children]
+${app_identifier}
+
+# Mailpit catches the outgoing mail of the staging system only.
+[mailpit]
+[mailpit:children]
+${app_identifier}_stg
+
+# [nginx] exists so that the solr role picks its nginx branch over its
+# apache branch: it checks whether the host is in groups.nginx.
+[nginx]
+[nginx:children]
+solr
+
+[apache]

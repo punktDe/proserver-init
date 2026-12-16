@@ -1,0 +1,29 @@
+---
+app:
+  context: Production/Live
+  domain: ${app_identifier}.prd.${project_organization}.${domain_suffix}
+  oauth2_proxy: main
+
+oauth2_proxy:
+  config:
+    main:
+      client_id: ${project_organization}-${app_identifier}-prd
+      client_secret: "{{ secrets['${app_identifier}'].prd.oauth2_proxy.client_secret }}"
+      cookie_secret: "{{ secrets['${app_identifier}'].prd.oauth2_proxy.cookie_secret }}"
+      htpasswd_file:
+        ${project_organization}: "{{ secrets['${app_identifier}'].prd.oauth2_proxy.htpasswd_file['${project_organization}'] }}"
+
+dehydrated:
+  domains:
+    ${app_identifier}.prd.${project_organization}.${domain_suffix}: []
+
+mariadb:
+  users:
+    ${app_identifier}:
+      password: "{{ secrets['${app_identifier}'].prd.mariadb.password }}"
+
+elasticsearch:
+  users:
+    builtin:
+      elastic:
+        password: "{{ secrets['${app_identifier}'].prd.elasticsearch.elastic.password }}"

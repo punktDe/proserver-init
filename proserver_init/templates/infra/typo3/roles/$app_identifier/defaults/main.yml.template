@@ -1,0 +1,32 @@
+---
+app:
+  context: Production
+  config:
+    # vars.app rather than app: these are part of app's own definition.
+    typo3_context: "{{ vars.app.context }}"
+    site_base_url: "https://{{ vars.app.domain }}/"
+    encryption_key:
+    mysql:
+      host: 127.0.0.1
+      port: 3306
+      database:
+      username:
+      password:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+    mail:
+      transport: smtp
+    smtp:
+      host: 127.0.0.1
+      port: >-
+        {{ '1025' if groups.mailpit is defined and inventory_hostname in groups.mailpit else '25' }}
+      username:
+      password:
+    # Solr runs on the same host and is reached directly, without the
+    # vhost and its login in front of the admin UI.
+    solr:
+      scheme: http
+      host: 127.0.0.1
+      port: 8983
+      core_de: core_de

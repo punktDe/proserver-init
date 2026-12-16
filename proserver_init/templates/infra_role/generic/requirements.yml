@@ -10,7 +10,10 @@ collections:
 roles:
   - name: nginx
     src: https://github.com/punktDe/ansible-proserver-nginx
+    version: 4.2.1
   - name: dehydrated
     src: https://github.com/punktDe/ansible-proserver-dehydrated
+    version: 2.0.7
   - name: system
     src: https://github.com/punktDe/ansible-proserver-system
+    version: 3.1.0
